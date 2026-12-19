@@ -1,0 +1,84 @@
+# Manifest katalog — sumber kebenaran daftar produk.
+# Dipakai oleh indexer dan oleh generator pertanyaan evaluasi.
+bank:
+  name: "Bank Nusantara Mandiri"
+  short_name: "BNS"
+  assistant_name: "Nusa"
+  disclaimer: "Demo — seluruh produk dan data bersifat fiktif."
+
+products:
+  - slug: tabungan-nusantara
+    product: "Tabungan Nusantara"
+    code: BNS-TAB-001
+    category: tabungan
+    status: active
+  - slug: tabungan-nusantara-prima
+    product: "Tabungan Nusantara Prima"
+    code: BNS-TAB-002
+    category: tabungan
+    status: active
+  - slug: tabungan-nusantara-klasik
+    product: "Tabungan Nusantara Klasik"
+    code: BNS-TAB-003
+    category: tabungan
+    status: discontinued
+  - slug: tabungan-payroll-nusantara
+    product: "Tabungan Payroll Nusantara"
+    code: BNS-TAB-004
+    category: tabungan
+    status: active
+  - slug: deposito-nusantara-3-bulan
+    product: "Deposito Berjangka Nusantara 3 Bulan"
+    code: BNS-DEP-003
+    category: deposito
+    status: active
+  - slug: deposito-nusantara-6-bulan
+    product: "Deposito Berjangka Nusantara 6 Bulan"
+    code: BNS-DEP-006
+    category: deposito
+    status: active
+  - slug: deposito-nusantara-12-bulan
+    product: "Deposito Berjangka Nusantara 12 Bulan"
+    code: BNS-DEP-012
+    category: deposito
+    status: active
+  - slug: kpr-nusantara-bunga-tetap
+    product: "KPR Nusantara Bunga Tetap"
+    code: BNS-KPR-001
+    category: kpr
+    status: active
+  - slug: kpr-nusantara-bunga-mengambang
+    product: "KPR Nusantara Bunga Mengambang"
+    code: BNS-KPR-002
+    category: kpr
+    status: active
+  - slug: kta-nusantara
+    product: "KTA Nusantara"
+    code: BNS-KTA-001
+    category: kta
+    status: active
+  - slug: kartu-kredit-nusantara-gold
+    product: "Kartu Kredit Nusantara Gold"
+    code: BNS-KK-001
+    category: kartu-kredit
+    status: active
+  - slug: kartu-kredit-nusantara-platinum
+    product: "Kartu Kredit Nusantara Platinum"
+    code: BNS-KK-002
+    category: kartu-kredit
+    status: active
+  - slug: asuransi-jiwa-nusantara
+    product: "Asuransi Jiwa Nusantara"
+    code: BNS-ASR-001
+    category: bancassurance
+    status: active
+  - slug: asuransi-kecelakaan-diri-nusantara
+    product: "Asuransi Kecelakaan Diri Nusantara"
+    code: BNS-ASR-002
+    category: bancassurance
+    status: active
+  - slug: safe-deposit-box-nusantara
+    product: "Safe Deposit Box Nusantara"
+    code: BNS-SDB-001
+    category: layanan
+    status: active

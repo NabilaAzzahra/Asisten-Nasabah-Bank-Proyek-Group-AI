@@ -1,0 +1,13 @@
+# Local development only: build both images from this checkout instead of
+# pulling the GHCR tags. Portainer deploys docker-compose.yml on its own.
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    pull_policy: build
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    pull_policy: build

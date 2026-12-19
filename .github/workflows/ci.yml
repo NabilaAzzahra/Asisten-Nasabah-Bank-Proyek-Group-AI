@@ -1,0 +1,226 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  branch-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      BASE: ${{ github.base_ref }}
+      HEAD: ${{ github.head_ref }}
+    steps:
+      - name: Pull requests target develop
+        run: |
+          if [ "$BASE" = "develop" ]; then
+            exit 0
+          fi
+          if [ "$BASE" = "main" ] && [ "$HEAD" = "develop" ]; then
+            exit 0
+          fi
+          echo "::error::pull requests must target develop; only develop -> main may target main"
+          exit 1
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run unit tests
+        working-directory: backend
+        run: python -m unittest discover -s tests -v
+
+  # A migration can merge green without ever running: the backend tests use an
+  # in-memory fake, not Postgres. This job applies the real files to a clean
+  # database so a broken or absent migration fails before merge.
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        # Same image the local Supabase stack uses; it ships the auth schema,
+        # the Supabase roles, and the vector extension.
+        image: public.ecr.aws/supabase/postgres:17.12.0.006
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 54322:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v4
+      # Pin the CLI: the flags below need the version this repo is written for,
+      # and the runner has no supabase binary of its own.
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Stand in for the storage service
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/ci/bootstrap-storage.sql
+      - name: Apply every migration to the clean database
+        run: ./scripts/migrations.sh --apply --db-url "$DATABASE_URL"
+      - name: The check reports a database that fell behind
+        run: |
+          last=$(basename "$(ls supabase/migrations/*.sql | tail -1)" | cut -d_ -f1)
+          psql "$DATABASE_URL" -q -c \
+            "delete from supabase_migrations.schema_migrations where version = '$last'"
+          set +e
+          ./scripts/migrations.sh --db-url "$DATABASE_URL"
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "::error::the migration check exited $status, expected 1 (behind)"
+            exit 1
+          fi
+          psql "$DATABASE_URL" -q -c \
+            "insert into supabase_migrations.schema_migrations (version) values ('$last')"
+      - name: Assert the schema rules the backend relies on
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/ci/assertions.sql
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        working-directory: frontend
+        run: pnpm run build
+      - name: Keep the service key out of the browser
+        env:
+          # Set once the project is configured; PRs from forks do not get it.
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if grep -rInE 'NEXT_PUBLIC_[A-Z0-9_]*(SERVICE|SECRET)' frontend/src .env.example; then
+            echo "::error::NEXT_PUBLIC_* must not expose a service key"
+            exit 1
+          fi
+          if grep -rIn 'SUPABASE_SERVICE_KEY' frontend/src; then
+            echo "::error::SUPABASE_SERVICE_KEY must stay server-side"
+            exit 1
+          fi
+          if [ -n "$SERVICE_KEY" ] && grep -rIF "$SERVICE_KEY" frontend/.next; then
+            echo "::error::the built frontend bundle contains the service key"
+            exit 1
+          fi
+
+  # Deploys `main` only, after the checks above pass. Portainer reuses the cached
+  # image when a stack has a build context, so docker-compose.yml has none: CI
+  # builds and pushes the images, applies pending migrations, then the webhook
+  # only pulls them.
+  # Manual redeploy: Actions -> CI -> Run workflow on the `main` branch.
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [backend, migrations, frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}-backend:main
+          build-args: APP_VERSION=${{ github.sha }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend
+      - name: Build and push the frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: frontend/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}-frontend:main
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend
+      # Additive migrations only, and only after the images are pushed: schema
+      # changes cannot be rolled back, so a release must never drop or rewrite
+      # data on its own. Runs before the webhook, so a failed apply leaves the
+      # previous build serving instead of a new one against an old schema.
+      - name: Apply pending migrations
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::SUPABASE_DB_URL is not set; add the Session pooler connection string as a repository secret"
+            exit 1
+          fi
+          ./scripts/migrations-cloud.sh
+      - name: Trigger the Portainer stack webhook
+        env:
+          PORTAINER_WEBHOOK: ${{ secrets.PORTAINER_WEBHOOK }}
+        run: |
+          if [ -z "$PORTAINER_WEBHOOK" ]; then
+            echo "::error::PORTAINER_WEBHOOK is not set; copy it from the stack's GitOps updates webhook"
+            exit 1
+          fi
+          # A redirect (Cloudflare Access) or an error page must not count as
+          # success: only 2xx means Portainer accepted the redeploy.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -X POST "$PORTAINER_WEBHOOK")
+          case "$code" in
+            2??) echo "webhook accepted ($code)" ;;
+            *)
+              echo "::error::webhook returned $code, expected 2xx; check PORTAINER_WEBHOOK"
+              exit 1
+              ;;
+          esac
+      - name: Wait for the site to serve this commit
+        # The backend image carries the commit SHA, so /api/health names the build
+        # that is actually serving: no guessing whether the old container is still up.
+        run: |
+          url=https://bns-nusa.benji.ai.id/api/health
+          serving() {
+            body=$(curl -fsS --max-time 10 "$url") || return 1
+            printf '%s' "$body" |
+              python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("build") == sys.argv[1] else 1)' "$GITHUB_SHA" 2>/dev/null
+          }
+          # 20 minutes: the first pull of the backend image is a few GB.
+          for _ in $(seq 1 120); do
+            if serving; then
+              echo "site is serving build $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$url did not serve build $GITHUB_SHA within 20 minutes"
+          exit 1

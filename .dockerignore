@@ -1,0 +1,23 @@
+# Build context is the repo root: the backend image needs content/ + backend/.
+
+.venv
+backend/.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+frontend/node_modules
+frontend/.next
+frontend/out
+frontend/.turbo
+
+data
+eval/results
+.scratch
+.git
+.env
+.env.*
+!.env.example
+*.log

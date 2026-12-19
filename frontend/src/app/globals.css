@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* Thin, quiet scrollbars; the app is mostly reading. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+/* Markdown answer body. Kept explicit instead of @tailwindcss/typography so
+   tables, lists, and citation links stay under our control. */
+.answer {
+  line-height: 1.7;
+}
+.answer > * + * {
+  margin-top: 0.75rem;
+}
+.answer h1,
+.answer h2,
+.answer h3 {
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.25rem;
+}
+.answer h1 {
+  font-size: 1.15rem;
+}
+.answer h2 {
+  font-size: 1.05rem;
+}
+.answer h3 {
+  font-size: 1rem;
+}
+.answer ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.answer ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.answer li + li {
+  margin-top: 0.35rem;
+}
+.answer strong {
+  font-weight: 600;
+}
+.answer code {
+  background: #eef2f7;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.9em;
+}
+.answer a:not(.citation-chip) {
+  color: #1a43b8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.answer table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+  display: block;
+  overflow-x: auto;
+}
+.answer thead th {
+  background: #f1f5f9;
+  text-align: left;
+  font-weight: 600;
+}
+.answer th,
+.answer td {
+  border: 1px solid #e2e8f0;
+  padding: 0.45rem 0.65rem;
+  vertical-align: top;
+}
+.answer blockquote {
+  border-left: 3px solid #cbd5e1;
+  padding-left: 0.75rem;
+  color: #475569;
+}
+
+.citation-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.2rem;
+  margin-left: 0.1rem;
+  border-radius: 0.35rem;
+  background: #dbe7fe;
+  color: #153a9b;
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: super;
+  text-decoration: none;
+  line-height: 1;
+}
+.citation-chip:hover {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+/* Effective-date picker: match the panel's fields instead of the library theme. */
+.react-date-picker {
+  width: 100%;
+}
+.react-date-picker__wrapper {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.1rem 0.35rem;
+  font-size: 12px;
+  color: #0f172a;
+}
+.react-date-picker__inputGroup__input {
+  color: #0f172a;
+  outline: none;
+}
+.react-date-picker__button {
+  padding: 2px 4px;
+}
+.react-date-picker__button__icon {
+  stroke: #64748b;
+}
+.react-date-picker__wrapper:focus-within {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px #dbe7fe;
+}
+.react-date-picker__button:enabled:hover .react-date-picker__button__icon,
+.react-date-picker__button:enabled:focus .react-date-picker__button__icon {
+  stroke: #1d4ed8;
+}
+.react-date-picker__clear-button {
+  color: #64748b;
+}
+.react-date-picker__calendar .react-calendar {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.35rem;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  box-shadow: 0 12px 28px -8px rgb(15 23 42 / 0.25);
+}
+.react-calendar__navigation {
+  height: 2.1rem;
+  margin-bottom: 0.25rem;
+}
+.react-calendar__navigation button {
+  min-width: 2rem;
+  border-radius: 0.375rem;
+  color: #0f172a;
+}
+.react-calendar__navigation button:enabled:hover,
+.react-calendar__navigation button:enabled:focus {
+  background: #eef4ff;
+}
+.react-calendar__month-view__weekdays {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.react-calendar__tile {
+  padding: 0.45rem 0.25rem;
+  border-radius: 0.375rem;
+  color: #0f172a;
+}
+.react-calendar__tile:enabled:hover,
+.react-calendar__tile:enabled:focus {
+  background: #eef4ff;
+}
+.react-calendar__tile--now {
+  background: #fef3c7;
+}
+.react-calendar__tile--now:enabled:hover,
+.react-calendar__tile--now:enabled:focus {
+  background: #fde68a;
+}
+.react-calendar__tile--active,
+.react-calendar__tile--active:enabled:hover,
+.react-calendar__tile--active:enabled:focus {
+  background: #1d4ed8;
+  color: #fff;
+}
+.react-calendar__month-view__days__day--neighboringMonth {
+  color: #cbd5e1;
+}
+.react-calendar__month-view__days__day--weekend {
+  color: #b4893b;
+}

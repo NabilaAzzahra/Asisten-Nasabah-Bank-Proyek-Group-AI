@@ -1,0 +1,19 @@
+name: Keep the free-tier project awake
+
+# Supabase pauses a free project after 7 days without activity. One tiny query a
+# day counts as activity. Requires a SUPABASE_DB_URL repository secret (the
+# Session pooler connection string: the Direct host is IPv6-only and GitHub
+# runners have no IPv6).
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: select 1
+        run: psql "$SUPABASE_DB_URL" -c "select 1"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

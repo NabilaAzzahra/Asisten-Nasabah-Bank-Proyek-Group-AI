@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime DB artifacts
+data/
+eval/results/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Local env
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store

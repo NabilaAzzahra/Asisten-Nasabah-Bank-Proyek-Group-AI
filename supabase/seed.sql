@@ -1,0 +1,2 @@
+-- Seed data is not used: the 15 existing products are imported by
+-- backend/scripts/ (see ticket 04), not by `supabase db reset`.

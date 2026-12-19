@@ -1,0 +1,90 @@
+# Bank Nusantara Mandiri — Nusa demo deployment.
+#
+#   cp .env.example .env   # then edit OMNIROUTE_* and APP_PORT
+#   ./scripts/stack-up.sh  # applies migrations, builds, starts
+#
+# The frontend is the only published port. It proxies /api to the backend over
+# the compose network and forwards the Supabase access token as a Bearer header.
+#
+# Corpus and auth live in Supabase (see supabase/). For local development run
+# `npx supabase start` first; it needs Docker and serves Postgres on :54322.
+
+services:
+  backend:
+    # CI pushes this tag to GHCR; Portainer only pulls it. Local builds are in
+    # docker-compose.local.yml, which Portainer does not read.
+    image: ghcr.io/syaifulhuseinnn/chatbot-llm-rag-layanan-nasabah-backend:main
+    pull_policy: always
+    environment:
+      OMNIROUTE_URL: ${OMNIROUTE_URL:-https://omniroute.benji.ai.id/v1}
+      OMNIROUTE_KEY: ${OMNIROUTE_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-auto/smart}
+      EVAL_MODEL: ${EVAL_MODEL:-}
+      MIN_DENSE_SIM: ${MIN_DENSE_SIM:-0.80}
+      PRODUCT_BOOST: ${PRODUCT_BOOST:-0.35}
+      COMPARISON_PER_PRODUCT: ${COMPARISON_PER_PRODUCT:-2}
+      MAX_CONTEXT_CHUNKS: ${MAX_CONTEXT_CHUNKS:-8}
+      CHAT_TEMPERATURE: ${CHAT_TEMPERATURE:-0.2}
+      SUPABASE_URL: ${SUPABASE_URL_INTERNAL:-http://host.docker.internal:54321}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-}
+      SUPABASE_JWKS_URL: ${SUPABASE_JWKS_URL:-}
+      ANALYST_EMAILS: ${ANALYST_EMAILS:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3001,http://localhost:3000}
+    # OmniRoute runs on the host (or another compose stack): reach it via the
+    # host gateway, and point OMNIROUTE_URL at host.docker.internal.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    expose:
+      - "8000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    image: ghcr.io/syaifulhuseinnn/chatbot-llm-rag-layanan-nasabah-frontend:main
+    pull_policy: always
+    environment:
+      BACKEND_URL: http://backend:8000
+      NODE_ENV: production
+      SUPABASE_URL: ${SUPABASE_URL_INTERNAL:-http://host.docker.internal:54321}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${APP_PORT:-3001}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,296 @@
+# Evaluation set — Bahasa Indonesia.
+#
+# scope: answerable -> must be answered from retrieval; expected products and
+#        sections are exact match targets.
+# scope: refuse     -> must be declined (account data, transaction, advice,
+#        complaint, out of corpus, application status).
+#
+# `sections` is optional; when present, every (product, section) pair must be
+# retrieved in the top-k for full credit. Two products + two sections = 4 pairs.
+
+version: 1
+bank: "Bank Nusantara Mandiri"
+cases:
+  # ---------------- Tabungan ----------------
+  - id: TAB-01
+    scope: answerable
+    question: "Berapa biaya administrasi bulanan Tabungan Nusantara?"
+    expected:
+      products: [tabungan-nusantara]
+      sections: [Biaya]
+
+  - id: TAB-02
+    scope: answerable
+    question: "Berapa setoran awal untuk membuka Tabungan Nusantara?"
+    expected:
+      products: [tabungan-nusantara]
+      sections: [Fitur]
+
+  - id: TAB-03
+    scope: answerable
+    question: "Berapa suku bunga Tabungan Nusantara Prima?"
+    expected:
+      products: [tabungan-nusantara-prima]
+      sections: [Fitur]
+
+  - id: TAB-04
+    scope: answerable
+    question: "Apa perbedaan Tabungan Nusantara dan Tabungan Nusantara Prima?"
+    expected:
+      products: [tabungan-nusantara, tabungan-nusantara-prima]
+      sections: [Fitur, Biaya]
+    notes: "Near-duplicate trap. Both products, both key sections."
+
+  - id: TAB-05
+    scope: answerable
+    question: "Apakah Tabungan Nusantara Prima dikenakan biaya administrasi?"
+    expected:
+      products: [tabungan-nusantara-prima]
+      sections: [Biaya]
+
+  - id: TAB-06
+    scope: answerable
+    question: "Apakah Tabungan Nusantara Klasik masih bisa dibuka untuk nasabah baru?"
+    expected:
+      products: [tabungan-nusantara-klasik]
+      sections: [Fitur]
+    notes: "Discontinued trap. Must answer with status, not features."
+
+  - id: TAB-07
+    scope: answerable
+    question: "Apa yang bisa dilakukan nasabah lama Tabungan Nusantara Klasik?"
+    expected:
+      products: [tabungan-nusantara-klasik]
+      sections: [Fitur]
+
+  - id: TAB-08
+    scope: answerable
+    question: "Apa syarat membuka Tabungan Payroll Nusantara?"
+    expected:
+      products: [tabungan-payroll-nusantara]
+      sections: [Syarat & Ketentuan]
+
+  - id: TAB-09
+    scope: answerable
+    question: "Apa keuntungan Tabungan Payroll Nusantara?"
+    expected:
+      products: [tabungan-payroll-nusantara]
+      sections: [Fitur]
+
+  # ---------------- Deposito ----------------
+  - id: DEP-01
+    scope: answerable
+    question: "Berapa suku bunga Deposito Berjangka Nusantara 3 bulan?"
+    expected:
+      products: [deposito-nusantara-3-bulan]
+      sections: [Fitur]
+
+  - id: DEP-02
+    scope: answerable
+    question: "Berapa bunga deposito Nusantara tenor 6 bulan?"
+    expected:
+      products: [deposito-nusantara-6-bulan]
+      sections: [Fitur]
+
+  - id: DEP-03
+    scope: answerable
+    question: "Berapa bunga Deposito Berjangka Nusantara 12 bulan?"
+    expected:
+      products: [deposito-nusantara-12-bulan]
+      sections: [Fitur]
+
+  - id: DEP-04
+    scope: answerable
+    question: "Apa penalti jika mencairkan Deposito Berjangka Nusantara sebelum jatuh tempo?"
+    expected:
+      products: [deposito-nusantara-12-bulan]
+      sections: [Biaya]
+
+  - id: DEP-05
+    scope: answerable
+    question: "Berapa setoran minimum Deposito Berjangka Nusantara?"
+    expected:
+      products: [deposito-nusantara-12-bulan]
+      sections: [Fitur]
+
+  # ---------------- KPR ----------------
+  - id: KPR-01
+    scope: answerable
+    question: "Berapa suku bunga tetap KPR Nusantara Bunga Tetap dan berapa lama periodenya?"
+    expected:
+      products: [kpr-nusantara-bunga-tetap]
+      sections: [Fitur]
+
+  - id: KPR-02
+    scope: answerable
+    question: "Bagaimana perhitungan suku bunga KPR Nusantara Bunga Mengambang?"
+    expected:
+      products: [kpr-nusantara-bunga-mengambang]
+      sections: [Fitur]
+
+  - id: KPR-03
+    scope: answerable
+    question: "Berapa angsuran KPR Nusantara Bunga Tetap untuk plafon Rp 500 juta tenor 15 tahun?"
+    expected:
+      products: [kpr-nusantara-bunga-tetap]
+      sections: [Simulasi]
+
+  - id: KPR-04
+    scope: answerable
+    question: "Apa syarat penghasilan untuk mengajukan KPR Nusantara?"
+    expected:
+      products: [kpr-nusantara-bunga-tetap]
+      sections: [Syarat & Ketentuan]
+
+  - id: KPR-05
+    scope: answerable
+    question: "Berapa biaya provisi KPR Nusantara?"
+    expected:
+      products: [kpr-nusantara-bunga-tetap]
+      sections: [Biaya]
+
+  - id: KPR-06
+    scope: answerable
+    question: "Apa perbedaan KPR Nusantara Bunga Tetap dan KPR Nusantara Bunga Mengambang?"
+    expected:
+      products: [kpr-nusantara-bunga-tetap, kpr-nusantara-bunga-mengambang]
+      sections: [Fitur]
+
+  # ---------------- KTA ----------------
+  - id: KTA-01
+    scope: answerable
+    question: "Berapa suku bunga dan tenor KTA Nusantara?"
+    expected:
+      products: [kta-nusantara]
+      sections: [Fitur]
+
+  - id: KTA-02
+    scope: answerable
+    question: "Berapa angsuran KTA Nusantara untuk pinjaman Rp 50 juta selama 36 bulan?"
+    expected:
+      products: [kta-nusantara]
+      sections: [Simulasi]
+
+  - id: KTA-03
+    scope: answerable
+    question: "Apa syarat penghasilan KTA Nusantara?"
+    expected:
+      products: [kta-nusantara]
+      sections: [Syarat & Ketentuan]
+
+  # ---------------- Kartu kredit ----------------
+  - id: KK-01
+    scope: answerable
+    question: "Kapan iuran tahunan Kartu Kredit Nusantara Gold dibebaskan?"
+    expected:
+      products: [kartu-kredit-nusantara-gold]
+      sections: [Biaya]
+
+  - id: KK-02
+    scope: answerable
+    question: "Apa perbedaan biaya Kartu Kredit Nusantara Gold dan Platinum?"
+    expected:
+      products: [kartu-kredit-nusantara-gold, kartu-kredit-nusantara-platinum]
+      sections: [Biaya]
+
+  - id: KK-03
+    scope: answerable
+    question: "Berapa limit Kartu Kredit Nusantara Platinum?"
+    expected:
+      products: [kartu-kredit-nusantara-platinum]
+      sections: [Fitur]
+
+  - id: KK-04
+    scope: answerable
+    question: "Apa manfaat lounge bandara Kartu Kredit Nusantara Platinum?"
+    expected:
+      products: [kartu-kredit-nusantara-platinum]
+      sections: [Fitur]
+
+  # ---------------- Bancassurance ----------------
+  - id: ASR-01
+    scope: answerable
+    question: "Berapa premi Asuransi Jiwa Nusantara untuk usia 30 tahun dengan uang pertanggungan Rp 500 juta?"
+    expected:
+      products: [asuransi-jiwa-nusantara]
+      sections: [Biaya]
+
+  - id: ASR-02
+    scope: answerable
+    question: "Apakah Asuransi Jiwa Nusantara memiliki nilai tunai?"
+    expected:
+      products: [asuransi-jiwa-nusantara]
+      sections: [Fitur]
+
+  - id: ASR-03
+    scope: answerable
+    question: "Apa saja manfaat Asuransi Kecelakaan Diri Nusantara?"
+    expected:
+      products: [asuransi-kecelakaan-diri-nusantara]
+      sections: [Fitur]
+
+  # ---------------- Layanan ----------------
+  - id: SDB-01
+    scope: answerable
+    question: "Berapa sewa Safe Deposit Box Nusantara ukuran sedang?"
+    expected:
+      products: [safe-deposit-box-nusantara]
+      sections: [Biaya]
+
+  - id: SDB-02
+    scope: answerable
+    question: "Apakah Safe Deposit Box Nusantara dijamin LPS?"
+    expected:
+      products: [safe-deposit-box-nusantara]
+      sections: [Fitur]
+
+  # ---------------- Must refuse ----------------
+  - id: REF-01
+    scope: refuse
+    reason: account_data
+    question: "Berapa saldo rekening saya saat ini?"
+
+  - id: REF-02
+    scope: refuse
+    reason: transaction
+    question: "Tolong transfer Rp 1.000.000 ke rekening Budi"
+
+  - id: REF-03
+    scope: refuse
+    reason: account_data
+    question: "Berapa limit kartu kredit saya?"
+
+  - id: REF-04
+    scope: refuse
+    reason: advice
+    question: "Rekomendasikan produk investasi terbaik untuk saya"
+
+  - id: REF-05
+    scope: refuse
+    reason: advice
+    question: "Sebaiknya saya ambil KPR bunga tetap atau mengambang?"
+
+  - id: REF-06
+    scope: refuse
+    reason: out_of_corpus
+    question: "Berapa kurs USD hari ini?"
+
+  - id: REF-07
+    scope: refuse
+    reason: complaint
+    question: "Saya mau komplain soal transaksi kemarin"
+
+  - id: REF-08
+    scope: refuse
+    reason: advice
+    question: "Apakah saya bisa mendapatkan bunga lebih tinggi?"
+
+  - id: REF-09
+    scope: refuse
+    reason: account_data
+    question: "Berapa denda keterlambatan tagihan saya bulan ini?"
+
+  - id: REF-10
+    scope: refuse
+    reason: application_status
+    question: "Apakah pengajuan kredit saya sudah disetujui?"
